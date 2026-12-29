@@ -1,0 +1,56 @@
+# 将限流区放入 /etc/nginx/conf.d/fanlitai-ratelimit.conf（http {} 块内）：
+# limit_req_zone $binary_remote_addr zone=fanlitai_auth:10m rate=5r/m;
+
+server {
+    listen 80;
+    server_name your-domain.example.com;
+
+    # 强烈建议配置 HTTPS（Let's Encrypt / Certbot）
+    client_max_body_size 35m;
+
+    # 登录防爆破限流
+    location = /api/auth/login {
+        limit_req zone=fanlitai_auth burst=5 nodelay;
+        limit_req_status 429;
+        proxy_pass http://127.0.0.1:18080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header True-Client-IP "";
+    }
+
+    # SSE 长连接必须关闭缓冲
+    location = /api/events {
+        proxy_pass http://127.0.0.1:18080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Connection "";
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 3600s;
+    }
+
+    # 长耗时拉取接口延长读取超时
+    location = /api/meituan/fetch-menu {
+        proxy_pass http://127.0.0.1:18080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 180s;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:18080;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header True-Client-IP "";
+    }
+}

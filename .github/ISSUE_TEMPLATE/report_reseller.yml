@@ -1,0 +1,17 @@
+name: 举报闲鱼 / 第三方倒卖
+description: 曝光将本免费工具付费倒卖的闲鱼/淘宝/微信群卖家，帮大家避坑
+labels: ["reseller-report"]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: 倒卖平台与卖家名称
+      placeholder: "例如：闲鱼 / 卖家昵称"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 截图、商品链接或补充说明
+    validations:
+      required: true

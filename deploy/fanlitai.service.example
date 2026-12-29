@@ -1,0 +1,20 @@
+[Unit]
+Description=Fanlitai Single Binary Server (Go + SQLite WAL)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=fanlitai
+Group=fanlitai
+WorkingDirectory=/opt/fanlitai
+EnvironmentFile=-/etc/fanlitai/fanlitai.env
+ExecStart=/opt/fanlitai/fanlitai serve
+Restart=on-failure
+RestartSec=3
+MemoryMax=160M
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

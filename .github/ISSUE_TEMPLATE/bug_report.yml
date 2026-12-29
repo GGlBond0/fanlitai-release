@@ -1,0 +1,29 @@
+name: 问题反馈（Bug Report）
+description: 反馈部署或使用过程中的异常（仅受理官方免费渠道用户）
+labels: ["bug"]
+body:
+  - type: checkboxes
+    id: official
+    attributes:
+      label: 获取渠道确认（必选）
+      options:
+        - label: 我确认本项目从本官方仓库免费获取（非闲鱼/淘宝/第三方付费购买）
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本号与系统架构
+      placeholder: "例如：0.4.0 / Ubuntu 24.04 linux-amd64"
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: fanlitai doctor 自检输出（请确保不含任何个人凭据）
+      render: json
+  - type: textarea
+    id: description
+    attributes:
+      label: 复现步骤与现象
+    validations:
+      required: true

@@ -1,0 +1,25 @@
+# 返利台（Fanlitai）自托管部署模板（请将 Releases 中的二进制放于同级并赋予可执行权限）
+services:
+  fanlitai:
+    image: alpine:3.21
+    container_name: fanlitai
+    restart: unless-stopped
+    user: "1000:1000"
+    working_dir: /opt/fanlitai
+    command: ["/opt/fanlitai/fanlitai", "serve", "-addr", "0.0.0.0:18080", "-db", "/data/fanlitai.db"]
+    ports:
+      # 仅绑定宿主机回环，对外请通过 Nginx / Caddy 反代并配 HTTPS
+      - "127.0.0.1:18080:18080"
+    environment:
+      - TZ=Asia/Shanghai
+      # 首次启动后请删除此行（已初始化库不会重复覆盖）
+      - FANLITAI_INIT_CODE=请替换为至少12位随机高强度访问码
+    volumes:
+      - ./fanlitai:/opt/fanlitai/fanlitai:ro
+      - ./data:/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:18080/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
